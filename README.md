@@ -51,6 +51,8 @@ The main requirement is a Linux-based environment such as Ubuntu. Any of these w
 
 I recommend a current Ubuntu LTS release. Older releases such as Ubuntu 18.04 have reached end of life.
 
+These projects were initially completed through a university-provided remote server. To make the workflows reproducible outside that server, I also created a local environment setup for WSL2 and macOS. See [set up the projects locally](setup/README.md) for the Windows and macOS instructions.
+
 ### Command-line and graphical tools
 
 Most tools are text-based and run directly in the shell. A few are graphical (for example Tablet, Artemis, and FastQC) and are easiest to install on your own computer.
