@@ -23,7 +23,7 @@ The projects are divided into a series of tasks. Each task has its own folder wi
 - Task 6 - Resequencing: variant calling from NGS data
 - TBD - Task 7: Transcriptomics and detection of differentially expressed genes
 - TBD - Task 8: 16S rRNA amplicon sequencing analysis using Kraken2 and Bracken
-- Structural bioinformatics - CYP1A1 vs CYP3A4: validation, superposition, and pocket geometry (course paper, revised)
+- [Structural bioinformatics - CYP1A1 vs CYP3A4: validation, superposition, and pocket geometry (course paper, revised)](structural-bioinformatics/)
 - TBD - ChIP-seq data analysis
 - TBD - GWAS
 - TBD - Metagenomics: taxonomic and functional profiling
