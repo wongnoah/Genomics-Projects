@@ -1,0 +1,2 @@
+query_contig	subject_accession	organism	bits_score	expect	percent_identity	alignments
+>297	OX243829.1	Lumbricus rubellus	2257	0.0	87	1771/2042

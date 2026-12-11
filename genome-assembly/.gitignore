@@ -7,5 +7,7 @@
 *Graph2*
 *Roadmaps*
 *Sequences*
+out_[0-9]*/
+abyss-assembly-*
 *.zip
 .DS_Store

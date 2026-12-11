@@ -1,0 +1,186 @@
+TASK 2 COMMANDS AND RESULTS
+===========================
+
+1. CREATE/ENTER WORK DIRECTORY
+mkdir -p ~/genomics-task2
+cd ~/genomics-task2
+conda activate genomics
+
+2. DOWNLOAD RAW DATA
+curl -L --fail --retry 3 -o mt_reads.fastq.gz \
+  https://github.com/doxeylab/learn-genomics-in-linux/raw/master/task2/mt_reads.fastq.gz
+gunzip -kf mt_reads.fastq.gz
+
+Achievement: Downloaded and decompressed 132,141 FASTQ reads.
+
+3. DOWNLOAD BARCODE DEFINITIONS
+curl -L --fail --retry 3 -o mt_barcodes.txt \
+  https://github.com/doxeylab/learn-genomics-in-linux/raw/master/task2/mt_barcodes.txt
+
+Achievement: Downloaded the known mt1 and mt2 barcodes.
+
+4. INSPECT RAW DATA
+less mt_reads.fastq
+grep -c '^@' mt_reads.fastq
+sed -n '10p' mt_reads.fastq
+
+Achievements:
+- less: Interactively inspected the four-line FASTQ structure.
+- grep: Verified 132,141 read headers.
+- sed: Extracted the third read sequence:
+  AACCATAAGGCTAATATTTCTAATCGGTTTTAGGATCTCGTTGCTGTGTTTAAAATTTCAGACAAATCCTAAACGTTTTGACCGAGTTATGACACTTTATTGTGTGGTC
+
+5. INITIAL FASTQC
+mkdir -p results/fastqc
+fastqc --outdir results/fastqc mt_reads.fastq
+
+Achievement: Created results/fastqc/mt_reads_fastqc.html.
+Q3-Q7 findings:
+- Reads passed some measures but failed others.
+- Lowest quality was at the 3' end.
+- Most common mean Phred quality was 37.
+- Per-base composition was unusual for positions 1-13.
+- The unusual composition was consistent with 5' barcode contamination.
+
+6. DEMULTIPLEX
+fastx_barcode_splitter.pl < mt_reads.fastq \
+  --bcfile mt_barcodes.txt \
+  --bol \
+  --suffix .fastq \
+  --prefix splitData_
+
+Achievement:
+- splitData_mt1.fastq: 51,965 reads
+- splitData_mt2.fastq: 80,176 reads
+- splitData_unmatched.fastq: 0 reads
+
+7. TRIM MT1 BARCODE
+fastx_trimmer \
+  -i splitData_mt1.fastq \
+  -f 9 \
+  -o trimmed_mt1.fastq \
+  -Q33
+
+Achievement: Removed the 8-bp barcode plus course separator position, retaining 51,965 reads.
+
+8. QUALITY FILTER MT1
+fastq_quality_filter \
+  -i trimmed_mt1.fastq \
+  -q 25 \
+  -p 80 \
+  -o qual_trim_mt1.fastq \
+  -Q33 \
+  -v
+
+Achievement:
+- Input: 51,965 reads
+- Removed: 5,869 reads
+- Retained: 46,096 reads
+- Removal percentage: approximately 11.29%
+
+9. POST-FILTERING FASTQC
+fastqc --outdir results/fastqc qual_trim_mt1.fastq
+
+Achievement: Created results/fastqc/qual_trim_mt1_fastqc.html.
+The per-base sequence content measure improved from warning/fail to pass.
+
+10. VELVET K=21
+velveth out_21 21 -short -fastq qual_trim_mt1.fastq
+velvetg out_21/ -scaffolding no -read_trkg yes -amos_file yes
+
+cp out_21/contigs.fa results/velvet/k21_contigs.fa
+cp out_21/Log results/velvet/k21_Log.txt
+
+Achievement:
+- 205 graph nodes
+- 134 contigs
+- N50: 329 bp
+- Maximum contig: 1,267 bp
+- Total bases: 19,589 bp
+
+11. VELVET K=31
+velveth out_31 31 -short -fastq qual_trim_mt1.fastq
+velvetg out_31/ -scaffolding no -read_trkg yes -amos_file yes
+
+cp out_31/contigs.fa results/velvet/k31_contigs.fa
+cp out_31/Log results/velvet/k31_Log.txt
+cp out_31/velvet_asm.afg results/velvet/k31_assembly.afg
+
+Achievement:
+- 82 graph nodes
+- 55 contigs
+- N50: 1,291 bp
+- Maximum contig: 3,229 bp
+- Total bases: 18,230 bp
+- Created an AFG file for Tablet.
+
+12. ABYSS K=21
+abyss-pe k=21 B=2G \
+  in='qual_trim_mt1.fastq' \
+  name=abyss-assembly
+
+cp abyss-assembly-contigs.fa results/abyss/abyss-assembly-contigs.fa
+cp abyss-assembly-scaffolds.fa results/abyss/abyss-assembly-scaffolds.fa
+cp abyss-assembly-unitigs.fa results/abyss/abyss-assembly-unitigs.fa
+cp abyss-assembly-stats.md results/abyss/abyss-assembly-stats.md
+cp abyss-assembly-stats.tab results/abyss/abyss-assembly-stats.tab
+
+Achievement:
+- Unitigs: 78; N50 2,178 bp; max 3,384 bp; sum 13,116 bp
+- Contigs: 74; N50 3,269 bp; max 4,162 bp; sum 14,011 bp
+- Scaffolds: 65; N50 8,517 bp; max 8,517 bp; sum 15,255 bp
+
+13. EXTRACT LONGEST ABYSS CONTIG
+python3 - <<'PY'
+from pathlib import Path
+
+records = []
+name = None
+sequence = []
+
+for line in Path("results/abyss/abyss-assembly-contigs.fa").read_text().splitlines():
+    if line.startswith(">"):
+        if name is not None:
+            records.append((name, "".join(sequence)))
+        name = line[1:].split()[0]
+        sequence = []
+    else:
+        sequence.append(line.strip())
+
+if name is not None:
+    records.append((name, "".join(sequence)))
+
+name, sequence = max(records, key=lambda record: len(record[1]))
+Path("/tmp/task2_top_contig.fa").write_text(f">{name}\n{sequence}\n")
+print(name, len(sequence))
+PY
+
+Achievement: Extracted contig 297, 4,176 bp long.
+
+14. SUBMIT NCBI BLAST JOB
+query=$(sed -n '2p' /tmp/task2_top_contig.fa)
+curl -sS --get 'https://blast.ncbi.nlm.nih.gov/Blast.cgi' \
+  --data-urlencode 'CMD=Put' \
+  --data-urlencode 'PROGRAM=blastn' \
+  --data-urlencode 'DATABASE=nt' \
+  --data-urlencode 'MEGABLAST=on' \
+  --data-urlencode 'FORMAT_TYPE=Text' \
+  --data-urlencode "QUERY=$query"
+
+Achievement: Submitted BLAST RID HPR9P8BH014.
+
+15. RETRIEVE NCBI BLAST REPORT
+sleep 30
+curl -sS --get 'https://blast.ncbi.nlm.nih.gov/Blast.cgi' \
+  --data-urlencode 'CMD=Get' \
+  --data-urlencode 'RID=HPR9P8BH014' \
+  --data-urlencode 'FORMAT_OBJECT=Alignment' \
+  --data-urlencode 'FORMAT_TYPE=Text'
+
+Achievement:
+- Top hit: Lumbricus rubellus mitochondrial genome
+- Accession: OX243829.1
+- Score: 2,257 bits
+- Identity: 87%, 1771/2042 aligned bases
+- E-value: 0.0
+- The result identifies the assembly as mitochondrial earthworm DNA.
