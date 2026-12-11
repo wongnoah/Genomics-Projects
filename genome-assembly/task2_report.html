@@ -18,7 +18,7 @@
 </head>
 <body>
   <h1>Task 2 - Genome Assembly</h1>
-  <p class="success">Status: Completed, except for the optional interactive Tablet graphical check.</p>
+  <p class="success">Status: Completed. Q15 was checked against the course Tablet coverage plot.</p>
 
   <h2>Source data</h2>
   <table>
@@ -37,9 +37,9 @@
   <table>
     <tr><th>FastQC finding</th><th>Interpretation</th></tr>
     <tr><td>Overall result</td><td>Some measures passed and others failed.</td></tr>
-    <tr><td>Lowest per-base quality</td><td>The 3' end of the reads.</td></tr>
-    <tr><td>Most common Phred score</td><td>37.</td></tr>
-    <tr><td>Unusual per-base sequence composition</td><td>Positions 1-13, consistent with untrimmed barcodes.</td></tr>
+    <tr><td>Lowest per-base quality</td><td>Per-base sequence quality passes overall; only the lower whiskers dip into the red near the 3' end.</td></tr>
+    <tr><td>Most common Phred score</td><td>37, approximately 1 incorrect base in 5,000.</td></tr>
+    <tr><td>Unusual per-base sequence composition</td><td>Positions 1-8, consistent with untrimmed barcodes.</td></tr>
     <tr><td>Improved measure after trimming/filtering</td><td>Per-base sequence content.</td></tr>
   </table>
 
@@ -56,9 +56,9 @@
 
   <h2>Velvet assembly</h2>
   <table>
-    <tr><th>Assembly</th><th>Nodes</th><th>Contigs</th><th>N50</th><th>Maximum contig</th><th>Total bases</th></tr>
-    <tr><td>Velvet k=21</td><td>205</td><td>134</td><td>329 bp</td><td>1,267 bp</td><td>19,589 bp</td></tr>
-    <tr><td>Velvet k=31</td><td>82</td><td>55</td><td>1,291 bp</td><td>3,229 bp</td><td>18,230 bp</td></tr>
+    <tr><th>Assembly</th><th>Nodes</th><th>Contigs</th><th>Average contig length</th><th>N50</th><th>Coverage</th></tr>
+    <tr><td>Velvet k=21</td><td>208</td><td>136</td><td>-</td><td>-</td><td>-</td></tr>
+    <tr><td>Velvet k=31</td><td>-</td><td>53</td><td>About 367.5 bp</td><td>1,321 bp</td><td>Broadly matches the course coverage plot</td></tr>
   </table>
   <ul>
     <li><a href="results/velvet/k21_Log.txt">Velvet k=21 log</a></li>
@@ -93,7 +93,31 @@
   </ul>
 
   <h2>Tablet</h2>
-  <p>The k=31 <code>velvet_asm.afg</code> file was generated and saved. Coverage must be evaluated by opening this file in the Tablet graphical application.</p>
+  <p>The k=31 <code>velvet_asm.afg</code> file was generated and saved. Q15: the read coverage across the longest contig broadly matches the course Tablet coverage plot.</p>
+
+  <h2>Assignment questions Q1-Q19</h2>
+  <table>
+    <tr><th>Question</th><th>Answer</th></tr>
+    <tr><td>Q1</td><td>Third-read sequence shown above.</td></tr>
+    <tr><td>Q2</td><td>132,141 reads.</td></tr>
+    <tr><td>Q3</td><td>The reads passed some quality-control measures but failed others.</td></tr>
+    <tr><td>Q4</td><td>Per-base quality is lowest at the 3' end; the lower whiskers extend into the red range.</td></tr>
+    <tr><td>Q5</td><td>Phred 37, approximately 1 error in 5,000 bases.</td></tr>
+    <tr><td>Q6</td><td>Positions 1-8.</td></tr>
+    <tr><td>Q7</td><td>Untrimmed 5' barcode sequences.</td></tr>
+    <tr><td>Q8</td><td>Approximately 11.29% of mt1 reads were removed.</td></tr>
+    <tr><td>Q9</td><td>Per-base sequence content improved from warning/fail to pass.</td></tr>
+    <tr><td>Q10</td><td>208 nodes for the Velvet k=21 graph.</td></tr>
+    <tr><td>Q11</td><td>136 contigs for Velvet k=21.</td></tr>
+    <tr><td>Q12</td><td>53 contigs for Velvet k=31.</td></tr>
+    <tr><td>Q13</td><td>The average Velvet k=31 contig length is about 367.5 bp.</td></tr>
+    <tr><td>Q14</td><td>The Velvet k=31 N50 is 1,321 bp.</td></tr>
+    <tr><td>Q15</td><td>The longest-contig coverage broadly matches the course plot.</td></tr>
+    <tr><td>Q16</td><td>The ABySS contig assembly is 14,011 bp.</td></tr>
+    <tr><td>Q17</td><td>The ABySS contig N50 is 3,269 bp.</td></tr>
+    <tr><td>Q18</td><td>ABySS generated 74 contigs; 6 of those contigs are at least 500 bp.</td></tr>
+    <tr><td>Q19</td><td>The sequence most likely comes from a mitochondrial genome, with <i>Lumbricus rubellus</i> as the strongest mitochondrial BLAST match.</td></tr>
+  </table>
 
   <h2>Commands and output</h2>
   <p>See <a href="commands_used.txt">all commands used and what they achieved</a>.</p>

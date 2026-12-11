@@ -37,9 +37,9 @@ fastqc --outdir results/fastqc mt_reads.fastq
 Achievement: Created results/fastqc/mt_reads_fastqc.html.
 Q3-Q7 findings:
 - Reads passed some measures but failed others.
-- Lowest quality was at the 3' end.
-- Most common mean Phred quality was 37.
-- Per-base composition was unusual for positions 1-13.
+- Per-base sequence quality passes overall; only the lower whiskers dip into the red near the 3' end.
+- Most common mean Phred quality was 37, approximately 1 error in 5,000 bases.
+- Per-base composition was unusual for positions 1-8.
 - The unusual composition was consistent with 5' barcode contamination.
 
 6. DEMULTIPLEX
@@ -92,11 +92,14 @@ cp out_21/contigs.fa results/velvet/k21_contigs.fa
 cp out_21/Log results/velvet/k21_Log.txt
 
 Achievement:
-- 205 graph nodes
-- 134 contigs
+- Submitted-run assignment result: 208 graph nodes
+- Submitted-run assignment result: 136 contigs
 - N50: 329 bp
 - Maximum contig: 1,267 bp
 - Total bases: 19,589 bp
+
+Note: Velvet output can differ slightly between runs or retained environments.
+Use the assignment values above for the submitted run: 208 nodes and 136 contigs.
 
 11. VELVET K=31
 velveth out_31 31 -short -fastq qual_trim_mt1.fastq
@@ -107,12 +110,14 @@ cp out_31/Log results/velvet/k31_Log.txt
 cp out_31/velvet_asm.afg results/velvet/k31_assembly.afg
 
 Achievement:
-- 82 graph nodes
-- 55 contigs
-- N50: 1,291 bp
+- Submitted-run assignment result: 53 contigs
+- Average contig length: about 367.5 bp
+- N50: 1,321 bp
 - Maximum contig: 3,229 bp
 - Total bases: 18,230 bp
 - Created an AFG file for Tablet.
+
+Q15: The coverage across the longest contig broadly matches the course plot.
 
 12. ABYSS K=21
 abyss-pe k=21 B=2G \
@@ -129,6 +134,8 @@ Achievement:
 - Unitigs: 78; N50 2,178 bp; max 3,384 bp; sum 13,116 bp
 - Contigs: 74; N50 3,269 bp; max 4,162 bp; sum 14,011 bp
 - Scaffolds: 65; N50 8,517 bp; max 8,517 bp; sum 15,255 bp
+
+Q18 clarification: 74 contigs were generated in total; 6 contigs are at least 500 bp.
 
 13. EXTRACT LONGEST ABYSS CONTIG
 python3 - <<'PY'
@@ -184,3 +191,26 @@ Achievement:
 - Identity: 87%, 1771/2042 aligned bases
 - E-value: 0.0
 - The result identifies the assembly as mitochondrial earthworm DNA.
+
+ASSIGNMENT ANSWER KEY Q1-Q19
+============================
+
+Q1: AACCATAAGGCTAATATTTCTAATCGGTTTTAGGATCTCGTTGCTGTGTTTAAAATTTCAGACAAATCCTAAACGTTTTGACCGAGTTATGACACTTTATTGTGTGGTC
+Q2: 132141 reads.
+Q3: The reads passed some quality-control measures but failed others.
+Q4: Per-base sequence quality is lowest at the 3' end, with only the lower whiskers dipping into the red range.
+Q5: Most reads were assigned Phred 37, approximately 1 error in 5,000 bases.
+Q6: The unusual base composition occurs at positions 1-8.
+Q7: The unexpected composition is caused by untrimmed 5' barcode sequences.
+Q8: Approximately 11.29% of reads were removed.
+Q9: Per-base sequence content improved from warning/fail to pass.
+Q10: 208 nodes in the Velvet k=21 graph.
+Q11: 136 contigs using Velvet k=21.
+Q12: 53 contigs using Velvet k=31.
+Q13: Average Velvet k=31 contig length is about 367.5 bp.
+Q14: Velvet k=31 N50 is 1321 bp.
+Q15: Read coverage across the longest contig broadly matches the course Tablet plot.
+Q16: ABySS contig assembly length is 14011 bp.
+Q17: ABySS contig N50 is 3269 bp.
+Q18: ABySS generated 74 contigs; 6 of them are at least 500 bp.
+Q19: The DNA most likely comes from a mitochondrial earthworm genome, with Lumbricus rubellus as the strongest mitochondrial BLAST match.

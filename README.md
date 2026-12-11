@@ -16,7 +16,7 @@ The projects are divided into a series of tasks. Each task has its own folder wi
 <!-- Update the links below as folders are added. Keep "TBD" until a folder exists. -->
 
 - [Task 1 - Learning the Linux command line and command-line BLAST](command-line-blast/)
-- Task 2 - Genome assembly
+- [Task 2 - Genome assembly](genome-assembly/)
 - TBD - Task 3 - Genome annotation
 - TBD - Task 4: Comparative genomics: synteny comparison of genomes
 - TBD - Task 5: Comparative genomics: gene set comparison between two genomes
